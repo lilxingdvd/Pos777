@@ -41,8 +41,8 @@ ul{padding:0}
 </section>
 
 <section id="settings">
-  <input id="url" placeholder="URL ของ Web app (/exec)">
-  <input id="key" type="password" placeholder="รหัสร้าน (API_KEY)">
+  <input id="url" placeholder="URL ของ Web app (/exec)" autocapitalize="off">
+  <input id="key" type="password" placeholder="รหัสร้าน (API_KEY)" autocapitalize="off">
   <button id="connect">บันทึกและเชื่อมต่อ</button>
 </section>
 
@@ -149,11 +149,11 @@ $('sell').onclick = () => run(async () => {
   say(r.duplicate ? 'บิลนี้บันทึกไว้แล้ว' : 'ขายแล้ว เงินทอน ' + r.change + ' บาท');
 });
 
-const load = () => run(async () => { products = await api('list'); draw(); say(); });
+const load = () => run(async () => { products = await api('list'); draw(); say('เชื่อมต่อแล้ว'); });
 
 $('connect').onclick = () => {
   localStorage.url = $('url').value.trim();
-  localStorage.key = $('key').value;
+  if ($('key').value.trim()) localStorage.key = $('key').value.trim();
   load();
 };
 
