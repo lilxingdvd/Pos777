@@ -3,60 +3,106 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>POS ร้านชำ</title>
+<title>POS 8-bit</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
 <style>
-body{margin:0 auto;max-width:560px;padding:12px;font:16px/1.5 sans-serif}
-nav{display:flex;gap:16px;margin-bottom:12px}
-input,button{font:inherit;padding:10px;margin:4px 0;box-sizing:border-box}
-input{width:100%}
-li{display:flex;justify-content:space-between;align-items:center;gap:8px}
-ul{padding:0}
-#total{font-size:2rem;text-align:right}
-#msg{color:#b00}
+*{box-sizing:border-box}
+body{margin:0;background:#5c94fc;color:#201830;font:500 17px/1.5 'Chakra Petch',monospace}
+main{max-width:520px;margin:auto;padding:14px 14px 40px}
+h1{color:#fff;text-shadow:4px 4px 0 #201830;text-align:center;font-size:1.7rem;margin:6px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+button,input{font:inherit;color:#201830;border:4px solid #201830;border-radius:0;padding:8px;background:#fff}
+button{background:#ffcc33;font-weight:700;box-shadow:4px 4px 0 #201830;cursor:pointer}
+button:active{transform:translate(4px,4px);box-shadow:none}
+button.on{background:#e8483f;color:#fff}
+input{width:100%;margin:5px 0}
+section{background:#fff6d5;border:4px solid #201830;box-shadow:8px 8px 0 #201830;padding:14px;margin-top:14px}
+#msg{background:#201830;color:#7CFC6B;padding:8px 12px}
+ul{list-style:none;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:4px dotted #201830;padding:8px 0}
+#total{font-size:2.6rem;font-weight:700;text-align:right}
+pre{font:inherit}
 [hidden]{display:none}
 </style>
 </head>
 <body>
-<nav><a href="#/pos">ขาย</a><a href="#/products">สินค้า</a><a href="#/settings">ตั้งค่า</a></nav>
-<div id="msg"></div>
-<button id="scan">สแกนบาร์โค้ด</button>
-<div id="reader"></div>
+<main>
+<h1>🏪 <span id="shop">ร้านชำของฉัน</span></h1>
+<nav></nav>
+<div id="msg">พร้อมเล่น!</div>
 
 <section id="pos">
-  <input id="code" placeholder="หรือพิมพ์บาร์โค้ดแล้วกด Enter">
+  <input id="code" placeholder="บาร์โค้ด แล้วกด Enter">
   <ul id="cart"></ul>
-  <div id="total">0 บาท</div>
+  <div id="total">0 ฿</div>
   <input id="paid" type="number" placeholder="รับเงินมา">
-  <button id="sell">บันทึกการขาย</button>
+  <button id="sell">💰 คิดเงิน</button>
 </section>
-
 <section id="products">
-  <input id="barcode" placeholder="บาร์โค้ด">
-  <input id="name" placeholder="ชื่อสินค้า">
-  <input id="cost" type="number" placeholder="ต้นทุน">
-  <input id="price" type="number" placeholder="ราคาขาย">
-  <button id="save">บันทึกสินค้า</button>
-  <ul id="list"></ul>
+  <input id="p_barcode" placeholder="บาร์โค้ด">
+  <input id="p_name" placeholder="ชื่อสินค้า">
+  <input id="p_cost" type="number" placeholder="ต้นทุน">
+  <input id="p_price" type="number" placeholder="ราคาขาย">
+  <button data-act="product">บันทึกสินค้า</button>
+  <ul id="plist"></ul>
 </section>
-
+<section id="stock">
+  <input id="s_barcode" placeholder="บาร์โค้ด">
+  <input id="s_counted" type="number" placeholder="จำนวนที่นับได้">
+  <button data-act="adjust">ปรับสต็อก</button>
+  <ul id="slist"></ul>
+</section>
+<section id="purchases">
+  <input id="b_barcode" placeholder="บาร์โค้ด">
+  <input id="b_qty" type="number" placeholder="จำนวนที่รับ">
+  <input id="b_cost" type="number" placeholder="ต้นทุนต่อชิ้น">
+  <button data-act="buy">📦 รับเข้า</button>
+</section>
+<section id="expenses">
+  <input id="e_name" placeholder="รายการ เช่น ค่าไฟ">
+  <input id="e_amount" type="number" placeholder="จำนวนเงิน">
+  <button data-act="expense">บันทึกรายจ่าย</button>
+</section>
+<section id="reports">
+  ตั้งแต่ <input id="r_from" type="date">
+  ถึง <input id="r_to" type="date">
+  <button id="show">📊 ดูกำไร</button>
+  <pre id="out"></pre>
+</section>
 <section id="settings">
-  <input id="url" placeholder="URL ของ Web app (/exec)" autocapitalize="off">
-  <input id="key" type="password" placeholder="รหัสร้าน (API_KEY)" autocapitalize="off">
-  <button id="connect">บันทึกและเชื่อมต่อ</button>
+  <input id="url" placeholder="ลิงก์ /exec" autocapitalize="off">
+  <input id="key" placeholder="รหัสร้าน" autocapitalize="off" autocomplete="off">
+  <button id="connect">เชื่อมต่อ</button>
+  <hr>
+  <input id="t_shop" placeholder="ชื่อร้าน">
+  <input id="t_low" type="number" placeholder="เตือนเมื่อเหลือไม่เกิน">
+  <button data-act="settings">บันทึกข้อมูลร้าน</button>
 </section>
 
+<button id="scan">📷 สแกน</button>
+<div id="reader"></div>
+</main>
 <script>
 const $ = id => document.getElementById(id);
-let products = [], cart = [], scanner = null, last = '', lastAt = 0, saleId = null, busy = false;
-const say = t => $('msg').textContent = t || '';
-const total = () => Math.round(cart.reduce((t, c) => t + c.price * c.qty, 0) * 100) / 100;
+const pages = { pos: 'ขาย', products: 'สินค้า', stock: 'สต็อก', purchases: 'รับเข้า',
+  expenses: 'รายจ่าย', reports: 'กำไร', settings: 'ตั้งค่า' };
+const forms = {
+  product: ['p_', ['barcode', 'name', 'cost', 'price']],
+  adjust: ['s_', ['barcode', 'counted']],
+  buy: ['b_', ['barcode', 'qty', 'cost']],
+  expense: ['e_', ['name', 'amount']],
+  settings: ['t_', ['shop', 'low']]
+};
+let data = { products: [], low: 5 }, cart = [], page = 'pos', busy = false;
+let saleId = null, ids = {}, scanner = null, last = '', lastAt = 0;
+const say = t => $('msg').textContent = t;
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const total = () => Math.round(cart.reduce((a, c) => a + c.price * c.qty, 0) * 100) / 100;
 
-async function api(action, data) {
-  const res = await fetch(localStorage.url, {
-    method: 'POST',
-    body: JSON.stringify({ key: localStorage.key, action, data })
-  });
+async function api(action, d) {
+  const res = await fetch(localStorage.url, { method: 'POST',
+    body: JSON.stringify({ key: localStorage.key, action, data: d }) });
   const j = await res.json();
   if (!j.ok) throw new Error(j.error);
   return j.data;
@@ -64,113 +110,127 @@ async function api(action, data) {
 
 async function run(fn) {
   if (busy) return;
-  busy = true; say('กำลังทำงาน…');
-  try { await fn(); } catch (e) { say('ผิดพลาด: ' + e.message); }
+  busy = true; say('⏳ รอสักครู่...');
+  try { await fn(); } catch (e) { say('💥 ' + e.message); }
   busy = false;
 }
 
-function row(label, button, fn) {
+function row(text, btn, fn) {
   const li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('button');
-  s.textContent = label; b.textContent = button; b.onclick = fn;
+  s.textContent = text; b.textContent = btn; b.onclick = fn;
   li.append(s, b);
   return li;
 }
 
 function draw() {
-  $('cart').replaceChildren(...cart.map((c, i) =>
-    row(`${c.name} x${c.qty} = ${c.price * c.qty}`, '−1', () => {
-      if (busy) return;
-      if (--c.qty === 0) cart.splice(i, 1);
-      saleId = null; draw();
-    })));
-  $('total').textContent = total() + ' บาท';
-  $('list').replaceChildren(...products.map(p =>
-    row(`${p.name} ${p.price} บาท`, 'แก้', () => {
-      for (const k of ['barcode', 'name', 'cost', 'price']) $(k).value = p[k];
-    })));
+  $('cart').replaceChildren(...cart.map((c, i) => row(`${c.name} x${c.qty} = ${c.price * c.qty}`, '−1', () => {
+    if (busy) return;
+    if (--c.qty < 1) cart.splice(i, 1);
+    saleId = null; draw();
+  })));
+  $('total').textContent = total() + ' ฿';
+  $('plist').replaceChildren(...data.products.map(p => row(`${p.name} ${p.price} ฿`, 'แก้', () => {
+    for (const k of forms.product[1]) $('p_' + k).value = p[k];
+  })));
+  $('slist').replaceChildren(...data.products.map(p =>
+    row(`${p.qty <= data.low ? '⚠️ ' : ''}${p.name}: ${p.qty}`, 'เลือก', () => $('s_barcode').value = p.barcode)));
+}
+
+function apply(d) {
+  data = d;
+  $('shop').textContent = $('t_shop').value = d.shop;
+  $('t_low').value = d.low;
+  draw();
 }
 
 function found(code) {
-  const p = products.find(x => x.barcode === code);
-  if (location.hash === '#/products') {
-    $('barcode').value = code;
-    for (const k of ['name', 'cost', 'price']) $(k).value = p ? p[k] : '';
-    return;
+  const p = data.products.find(x => x.barcode === code);
+  if (page === 'pos') {
+    if (busy) return;
+    if (!p) return say('❓ ไม่พบ ' + code);
+    const c = cart.find(x => x.barcode === code);
+    if (c) c.qty++; else cart.push({ ...p, qty: 1 });
+    saleId = null; draw(); say('➕ ' + p.name);
+  } else {
+    const input = $({ products: 'p_barcode', stock: 's_barcode', purchases: 'b_barcode' }[page]);
+    if (!input) return;
+    input.value = code; delete ids.buy;
+    if (p && page === 'products') for (const k of forms.product[1]) $('p_' + k).value = p[k];
+    if (p && page === 'purchases') $('b_cost').value = p.cost;
+    say(p ? p.name : 'สินค้าใหม่');
   }
-  if (busy) return;
-  if (!p) return say('ไม่พบสินค้า ' + code + ' ให้เพิ่มที่หน้าสินค้า');
-  const c = cart.find(x => x.barcode === code);
-  if (c) c.qty++; else cart.push({ ...p, qty: 1 });
-  saleId = null; say(); draw();
 }
 
 async function stop() {
-  if (!scanner) return;
   const s = scanner; scanner = null;
-  try { await s.stop(); s.clear(); } catch (e) {}
-  $('scan').textContent = 'สแกนบาร์โค้ด';
+  if (s) try { await s.stop(); s.clear(); } catch (e) {}
 }
 
 $('scan').onclick = async () => {
   if (scanner) return stop();
   scanner = new Html5Qrcode('reader');
-  $('scan').textContent = 'ปิดกล้อง';
   try {
-    await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 140 } }, code => {
+    await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 250, height: 130 } }, code => {
       const repeat = code === last && Date.now() - lastAt < 1500;
       last = code; lastAt = Date.now();
       if (!repeat) found(code);
     });
-  } catch (e) {
-    scanner = null; $('scan').textContent = 'สแกนบาร์โค้ด';
-    say('เปิดกล้องไม่ได้ ตรวจสิทธิ์กล้องและใช้ลิงก์ https');
-  }
+  } catch (e) { scanner = null; say('📷 เปิดกล้องไม่ได้'); }
 };
+
+function go(p) {
+  page = p; stop();
+  for (const k in pages) { $(k).hidden = k !== p; $('n_' + k).className = k === p ? 'on' : ''; }
+  $('scan').hidden = !['pos', 'products', 'stock', 'purchases'].includes(p);
+}
+
+for (const k in pages) {
+  const b = document.createElement('button');
+  b.id = 'n_' + k; b.textContent = pages[k]; b.onclick = () => go(k);
+  document.querySelector('nav').append(b);
+}
+
+document.querySelectorAll('[data-act]').forEach(btn => btn.onclick = () => run(async () => {
+  const act = btn.dataset.act, [pre, keys] = forms[act];
+  const d = Object.fromEntries(keys.map(k => [k, $(pre + k).value.trim()]));
+  d.id = ids[act] = ids[act] || newId();
+  apply(await api(act, d));
+  delete ids[act];
+  if (act !== 'settings') keys.forEach(k => $(pre + k).value = '');
+  say('⭐ บันทึกแล้ว');
+}));
+for (const act in forms) for (const k of forms[act][1]) $(forms[act][0] + k).oninput = () => delete ids[act];
+
+$('sell').onclick = () => run(async () => {
+  const paid = Number($('paid').value), sum = total();
+  if (!cart.length || !(paid >= sum)) return say('บิลว่างหรือเงินไม่พอ');
+  saleId = saleId || newId();
+  apply(await api('sell', { id: saleId, paid, items: cart.map(c => ({ barcode: c.barcode, qty: c.qty })) }));
+  cart = []; saleId = null; $('paid').value = ''; draw();
+  say('🪙 เงินทอน ' + Math.round((paid - sum) * 100) / 100 + ' ฿');
+});
 
 $('code').onkeydown = e => {
   if (e.key === 'Enter') { found(e.target.value.trim()); e.target.value = ''; }
 };
 
-$('save').onclick = () => run(async () => {
-  const p = {};
-  for (const k of ['barcode', 'name', 'cost', 'price']) p[k] = $(k).value.trim();
-  products = await api('save', p);
-  for (const k in p) $(k).value = '';
-  draw(); say('บันทึกแล้ว');
+$('show').onclick = () => run(async () => {
+  const r = await api('report', { from: $('r_from').value, to: $('r_to').value });
+  $('out').textContent = `บิล: ${r.bills}\nยอดขาย: ${r.sales.toFixed(2)}\nต้นทุน: ${r.cost.toFixed(2)}\nรายจ่าย: ${r.exp.toFixed(2)}\nกำไรสุทธิ: ${r.net.toFixed(2)}`;
+  say('📊 เรียบร้อย');
 });
 
-$('sell').onclick = () => run(async () => {
-  if (!cart.length) return say('บิลว่าง');
-  const paid = Number($('paid').value);
-  if (!(paid >= total())) return say('เงินไม่พอ');
-  saleId = saleId || Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  const r = await api('sell', { id: saleId, paid, items: cart.map(c => ({ barcode: c.barcode, qty: c.qty })) });
-  cart = []; saleId = null; $('paid').value = ''; draw();
-  say(r.duplicate ? 'บิลนี้บันทึกไว้แล้ว' : 'ขายแล้ว เงินทอน ' + r.change + ' บาท');
-});
-
-const load = () => run(async () => { products = await api('list'); draw(); say('เชื่อมต่อแล้ว'); });
-
+const connect = () => run(async () => { apply(await api('load')); say('✅ เชื่อมต่อแล้ว'); });
 $('connect').onclick = () => {
   localStorage.url = $('url').value.trim();
-  if ($('key').value.trim()) localStorage.key = $('key').value.trim();
-  load();
+  localStorage.key = $('key').value.trim();
+  connect();
 };
 
-function route() {
-  const page = ['pos', 'products', 'settings'].find(p => location.hash === '#/' + p) || 'pos';
-  for (const id of ['pos', 'products', 'settings']) $(id).hidden = id !== page;
-  $('scan').hidden = page === 'settings';
-  stop();
-}
-addEventListener('hashchange', route);
-
+$('r_from').value = $('r_to').value = new Date().toLocaleDateString('sv');
 $('url').value = localStorage.url || '';
-route();
-if (localStorage.url) load(); else location.hash = '#/settings';
+$('key').value = localStorage.key || '';
+if (localStorage.url) { go('pos'); connect(); } else go('settings');
 </script>
-<script src="stock.js"></script>
-<script src="reports.js"></script>
-<script src="settings.js"></script>
 </body>
 </html>
