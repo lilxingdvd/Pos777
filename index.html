@@ -9,357 +9,153 @@
 
 <style>
 :root {
-  --ink: #42352d;
-  --cream: #fff8e9;
-  --paper: #fffdf6;
-  --brown: #8b6247;
-  --orange: #f3a64a;
-  --pink: #f5c4c5;
-  --blue: #b8d9e8;
-  --green: #b8d8a8;
-  --red: #d96b65;
-  --line: #d8c4a6;
-  --shadow: 0 4px 0 rgba(66,53,45,.15);
+  --ink:#42352d;
+  --cream:#fff8e9;
+  --paper:#fffdf6;
+  --brown:#8b6247;
+  --orange:#f3a64a;
+  --pink:#f5c4c5;
+  --blue:#b8d9e8;
+  --green:#b8d8a8;
+  --red:#d96b65;
+  --line:#d8c4a6;
+  --shadow:0 4px 0 rgba(66,53,45,.15);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;color:var(--ink);
+  background:radial-gradient(#ead8b8 1px,transparent 1px),#f8edda;
+  background-size:16px 16px;
+  font-family:system-ui,sans-serif
+}
+button,input,select{font:inherit}
+button{
+  cursor:pointer;border:2px solid var(--ink);
+  border-radius:12px;padding:10px 14px;
+  color:var(--ink);background:var(--cream);
+  box-shadow:var(--shadow);font-weight:800
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:active{transform:translateY(2px);box-shadow:none}
+button.primary{background:var(--orange)}
+button.blue{background:var(--blue)}
+button.green{background:var(--green)}
+button.danger{background:var(--pink)}
+input,select{
+  width:100%;border:2px solid var(--line);
+  border-radius:10px;padding:11px;background:white;
+  color:var(--ink);outline:none
+}
+input:focus,select:focus{border-color:var(--orange)}
+label{display:block;margin:10px 0 5px;font-size:13px;font-weight:800}
+header{
+  background:var(--cream);border-bottom:3px solid var(--ink);
+  padding:14px 20px;display:flex;align-items:center;
+  justify-content:space-between;gap:12px;
+  position:sticky;top:0;z-index:5
+}
+.brand{display:flex;align-items:center;gap:12px;font-weight:1000;font-size:21px}
+.cat{
+  width:48px;height:48px;display:grid;place-items:center;
+  background:var(--pink);border:2px solid var(--ink);
+  border-radius:12px;font-size:28px
+}
+.header-right{display:flex;align-items:center;gap:8px}
+.layout{
+  display:grid;grid-template-columns:190px minmax(0,1fr);
+  gap:16px;max-width:1500px;margin:auto;padding:16px
+}
+nav{
+  background:#f1d9b8;border:2px solid var(--ink);
+  border-radius:16px;padding:12px;height:max-content;
+  position:sticky;top:82px
+}
+nav button{display:block;width:100%;text-align:left;margin-bottom:9px}
+nav button.active{background:var(--orange)}
+main{min-width:0}
+.panel{
+  background:var(--paper);border:2px solid var(--ink);
+  border-radius:16px;padding:18px;margin-bottom:16px;
+  box-shadow:var(--shadow)
+}
+h2{margin:0 0 14px;font-size:21px}
+h3{margin:0 0 10px}
+.muted{color:#806e5d;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--cream);border:2px solid var(--line);border-radius:14px;padding:14px}
+.stat strong{display:block;font-size:23px;margin-top:5px}
+.product-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));
+  gap:10px;margin-top:14px
+}
+.product{
+  background:#fff3d9;border:2px solid var(--line);
+  border-radius:13px;padding:12px;text-align:left;min-height:100px
+}
+.product strong{display:block;margin-bottom:7px}
+.product small{display:block;color:#806e5d}
+.cart-row{
+  display:grid;grid-template-columns:1fr auto auto;
+  gap:8px;align-items:center;border-bottom:1px dashed var(--line);
+  padding:10px 0
+}
+.cart-row button{padding:5px 9px}
+.total{font-size:28px;font-weight:1000;text-align:right;margin:15px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1;min-width:110px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:9px 7px}
+th{background:#f8ead0}
+.table-wrap{overflow-x:auto}
+.hidden{display:none!important}
+#loginScreen{max-width:420px;margin:8vh auto;padding:22px}
+#toast{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+  background:var(--ink);color:white;padding:12px 18px;
+  border-radius:12px;z-index:30;display:none;max-width:90vw
 }
 
-* {
-  box-sizing: border-box;
+/* Barcode scanner */
+.scan-row{display:flex;gap:8px;align-items:stretch}
+.scan-row input{min-width:0;flex:1}
+.scan-row button{white-space:nowrap}
+.scanner-overlay{
+  position:fixed;inset:0;background:rgba(30,24,20,.88);
+  z-index:50;display:flex;align-items:center;justify-content:center;
+  padding:14px
 }
-
-body {
-  margin: 0;
-  color: var(--ink);
-  background:
-    radial-gradient(#ead8b8 1px, transparent 1px),
-    #f8edda;
-  background-size: 16px 16px;
-  font-family: system-ui, sans-serif;
+.scanner-box{
+  width:min(520px,100%);background:var(--paper);
+  border:3px solid var(--ink);border-radius:18px;
+  padding:16px;box-shadow:0 8px 30px #0006
 }
-
-button, input, select {
-  font: inherit;
+.scanner-video-wrap{
+  position:relative;background:#111;border-radius:12px;
+  overflow:hidden;aspect-ratio:4/3;margin:12px 0
 }
-
-button {
-  cursor: pointer;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  padding: 10px 14px;
-  color: var(--ink);
-  background: var(--cream);
-  box-shadow: var(--shadow);
-  font-weight: 800;
+#scannerVideo{width:100%;height:100%;object-fit:cover}
+.scan-frame{
+  position:absolute;left:10%;right:10%;top:30%;height:35%;
+  border:3px solid #7df09b;border-radius:12px;
+  box-shadow:0 0 0 999px #0003;pointer-events:none
 }
-
-button:active {
-  transform: translateY(2px);
-  box-shadow: none;
-}
-
-button.primary {
-  background: var(--orange);
-}
-
-button.blue {
-  background: var(--blue);
-}
-
-button.green {
-  background: var(--green);
-}
-
-button.danger {
-  background: var(--pink);
-}
-
-input, select {
-  width: 100%;
-  border: 2px solid var(--line);
-  border-radius: 10px;
-  padding: 11px;
-  background: white;
-  color: var(--ink);
-  outline: none;
-}
-
-input:focus, select:focus {
-  border-color: var(--orange);
-}
-
-label {
-  display: block;
-  margin: 10px 0 5px;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-header {
-  background: var(--cream);
-  border-bottom: 3px solid var(--ink);
-  padding: 14px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  position: sticky;
-  top: 0;
-  z-index: 5;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 1000;
-  font-size: 21px;
-}
-
-.cat {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  background: var(--pink);
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  font-size: 28px;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
-  gap: 16px;
-  max-width: 1500px;
-  margin: auto;
-  padding: 16px;
-}
-
-nav {
-  background: #f1d9b8;
-  border: 2px solid var(--ink);
-  border-radius: 16px;
-  padding: 12px;
-  height: max-content;
-  position: sticky;
-  top: 82px;
-}
-
-nav button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  margin-bottom: 9px;
-}
-
-nav button.active {
-  background: var(--orange);
-}
-
-main {
-  min-width: 0;
-}
-
-.panel {
-  background: var(--paper);
-  border: 2px solid var(--ink);
-  border-radius: 16px;
-  padding: 18px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow);
-}
-
-h2 {
-  margin: 0 0 14px;
-  font-size: 21px;
-}
-
-h3 {
-  margin: 0 0 10px;
-}
-
-.muted {
-  color: #806e5d;
-  font-size: 13px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.stat {
-  background: var(--cream);
-  border: 2px solid var(--line);
-  border-radius: 14px;
-  padding: 14px;
-}
-
-.stat strong {
-  display: block;
-  font-size: 23px;
-  margin-top: 5px;
-}
-
-.product-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.product {
-  background: #fff3d9;
-  border: 2px solid var(--line);
-  border-radius: 13px;
-  padding: 12px;
-  text-align: left;
-  min-height: 100px;
-}
-
-.product strong {
-  display: block;
-  margin-bottom: 7px;
-}
-
-.product small {
-  display: block;
-  color: #806e5d;
-}
-
-.cart-row {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 8px;
-  align-items: center;
-  border-bottom: 1px dashed var(--line);
-  padding: 10px 0;
-}
-
-.cart-row button {
-  padding: 5px 9px;
-}
-
-.total {
-  font-size: 28px;
-  font-weight: 1000;
-  text-align: right;
-  margin: 15px 0;
-}
-
-.actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-}
-
-.actions button {
-  flex: 1;
-  min-width: 110px;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-
-th, td {
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  padding: 9px 7px;
-}
-
-th {
-  background: #f8ead0;
-}
-
-.table-wrap {
-  overflow-x: auto;
-}
-
-.hidden {
-  display: none !important;
-}
-
-#loginScreen {
-  max-width: 420px;
-  margin: 8vh auto;
-  padding: 22px;
-}
-
-#toast {
-  position: fixed;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--ink);
-  color: white;
-  padding: 12px 18px;
-  border-radius: 12px;
-  z-index: 20;
-  display: none;
-  max-width: 90vw;
-}
-
-@media (max-width: 760px) {
-  header {
-    padding: 10px;
+.scan-hint{text-align:center;font-size:13px;color:#806e5d}
+.scanner-actions{display:flex;gap:8px}
+.scanner-actions button{flex:1}
+@media(max-width:760px){
+  header{padding:10px}
+  .brand{font-size:16px}
+  .layout{display:block;padding:9px}
+  nav{
+    position:static;display:grid;grid-template-columns:repeat(3,1fr);
+    gap:7px;margin-bottom:12px
   }
-
-  .brand {
-    font-size: 16px;
-  }
-
-  .layout {
-    display: block;
-    padding: 9px;
-  }
-
-  nav {
-    position: static;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
-    margin-bottom: 12px;
-  }
-
-  nav button {
-    margin: 0;
-    padding: 9px 5px;
-    text-align: center;
-    font-size: 12px;
-  }
-
-  .stats {
-    grid-template-columns: 1fr;
-  }
-
-  .grid {
-    grid-template-columns: 1fr;
-  }
-
-  .panel {
-    padding: 13px;
-  }
-
-  .header-right .muted {
-    display: none;
-  }
+  nav button{margin:0;padding:9px 5px;text-align:center;font-size:12px}
+  .stats,.grid{grid-template-columns:1fr}
+  .panel{padding:13px}
+  .header-right .muted{display:none}
+  .scan-row button{padding:9px}
 }
 </style>
 </head>
@@ -371,72 +167,58 @@ th {
     <div class="cat">🐱</div>
     <div>
       <div>ร้านชำแมวเหมียว</div>
-      <small class="muted">CAT CAFÉ POS v3.0</small>
+      <small class="muted">CAT CAFÉ POS v3.1</small>
     </div>
   </div>
-
   <div class="header-right">
     <span class="muted" id="connection">ยังไม่เชื่อมต่อ</span>
-    <button class="danger hidden" id="logoutBtn" onclick="logout()">
-      ออกจากระบบ
-    </button>
+    <button class="danger hidden" id="logoutBtn" onclick="logout()">ออกจากระบบ</button>
   </div>
 </header>
 
 <section id="loginScreen" class="panel">
   <div style="text-align:center;font-size:55px">🐈</div>
   <h2 style="text-align:center">ยินดีต้อนรับกลับบ้าน</h2>
-  <p class="muted" style="text-align:center">
-    กรุณากรอก Backend URL และ PIN เพื่อเข้าใช้งาน
-  </p>
+  <p class="muted" style="text-align:center">กรุณากรอก Backend URL และ PIN</p>
 
   <label>Google Apps Script Web App URL</label>
   <input id="apiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
 
   <label>PIN 8-12 หลัก</label>
-  <input id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="กรอก PIN">
+  <input id="pin" type="password" inputmode="numeric" maxlength="12">
 
   <div class="actions">
-    <button class="primary" onclick="login()" id="loginBtn">
-      เข้าสู่ระบบ
-    </button>
+    <button class="primary" onclick="login()" id="loginBtn">เข้าสู่ระบบ</button>
   </div>
 </section>
 
 <div id="app" class="layout hidden">
-
   <nav>
-    <button class="active" data-page="sales" onclick="showPage('sales',this)">🛒 หน้าขาย</button>
-    <button data-page="products" onclick="showPage('products',this)">📦 สินค้า</button>
-    <button data-page="receive" onclick="showPage('receive',this)">📥 รับสินค้า</button>
-    <button data-page="fuel" onclick="showPage('fuel',this)">⛽ น้ำมัน</button>
-    <button data-page="expense" onclick="showPage('expense',this)">💸 ค่าใช้จ่าย</button>
-    <button data-page="reports" onclick="showPage('reports',this)">📊 รายงาน</button>
+    <button class="active" onclick="showPage('sales',this)">🛒 หน้าขาย</button>
+    <button onclick="showPage('products',this)">📦 สินค้า</button>
+    <button onclick="showPage('receive',this)">📥 รับสินค้า</button>
+    <button onclick="showPage('fuel',this)">⛽ น้ำมัน</button>
+    <button onclick="showPage('expense',this)">💸 ค่าใช้จ่าย</button>
+    <button onclick="showPage('reports',this)">📊 รายงาน</button>
   </nav>
 
   <main>
-
     <section id="page-sales">
       <div class="stats">
-        <div class="stat">
-          <span class="muted">ยอดขายวันนี้</span>
-          <strong id="todaySales">฿0.00</strong>
-        </div>
-        <div class="stat">
-          <span class="muted">ขายน้ำมันวันนี้</span>
-          <strong id="todayFuel">฿0.00</strong>
-        </div>
-        <div class="stat">
-          <span class="muted">ค่าใช้จ่ายวันนี้</span>
-          <strong id="todayExpense">฿0.00</strong>
-        </div>
+        <div class="stat"><span class="muted">ยอดขายวันนี้</span><strong id="todaySales">฿0.00</strong></div>
+        <div class="stat"><span class="muted">ขายน้ำมันวันนี้</span><strong id="todayFuel">฿0.00</strong></div>
+        <div class="stat"><span class="muted">ค่าใช้จ่ายวันนี้</span><strong id="todayExpense">฿0.00</strong></div>
       </div>
 
       <div class="grid">
         <div class="panel">
           <h2>🐾 เลือกสินค้า</h2>
-          <input id="searchProduct" placeholder="ค้นหาชื่อหรือบาร์โค้ด..."
-            oninput="renderProducts()">
+          <div class="scan-row">
+            <input id="searchProduct" placeholder="ค้นหาชื่อ / SKU / บาร์โค้ด"
+              oninput="renderProducts()" onkeydown="searchEnter(event)">
+            <button class="primary" onclick="startScanner()">📷 สแกน</button>
+          </div>
+          <p class="muted">สแกนแล้วระบบจะเพิ่มสินค้าลงตะกร้าให้อัตโนมัติ</p>
           <div id="productGrid" class="product-grid"></div>
         </div>
 
@@ -447,69 +229,38 @@ th {
 
           <label>เงินสดที่รับ</label>
           <input id="cashInput" type="number" min="0" step="0.01" value="0">
-
           <label>เงินโอน</label>
           <input id="transferInput" type="number" min="0" step="0.01" value="0">
-
-          <label>ชื่อลูกค้า (กรณีมียอดค้าง)</label>
+          <label>ชื่อลูกค้า (กรณียอดค้าง)</label>
           <input id="customerInput" placeholder="ชื่อลูกค้า">
 
           <div class="actions">
-            <button class="primary" onclick="checkout()" id="checkoutBtn">
-              ยืนยันการขาย
-            </button>
+            <button class="primary" onclick="checkout()" id="checkoutBtn">ยืนยันการขาย</button>
             <button class="danger" onclick="clearCart()">ล้างตะกร้า</button>
           </div>
-          <p class="muted">
-            ระบบจะตัดสต๊อกเมื่อบันทึกการขายสำเร็จเท่านั้น
-          </p>
         </div>
       </div>
     </section>
 
     <section id="page-products" class="hidden">
       <div class="panel">
-        <h2>📦 เพิ่มหรือแก้ไขสินค้า</h2>
+        <h2>📦 เพิ่มสินค้า</h2>
         <div class="grid">
-          <div>
-            <label>SKU / บาร์โค้ด</label>
-            <input id="pSku">
-          </div>
-          <div>
-            <label>ชื่อสินค้า</label>
-            <input id="pName">
-          </div>
-          <div>
-            <label>หมวดหมู่</label>
-            <input id="pCategory" value="ทั่วไป">
-          </div>
-          <div>
-            <label>ราคาขาย</label>
-            <input id="pPrice" type="number" min="0" step="0.01">
-          </div>
-          <div>
-            <label>จุดเตือนสต๊อก</label>
-            <input id="pMin" type="number" min="0" value="0">
-          </div>
-          <div>
-            <label>หน่วยขาย</label>
-            <input id="pUnit" value="ชิ้น">
-          </div>
+          <div><label>SKU / บาร์โค้ด</label><input id="pSku"></div>
+          <div><label>ชื่อสินค้า</label><input id="pName"></div>
+          <div><label>หมวดหมู่</label><input id="pCategory" value="ทั่วไป"></div>
+          <div><label>ราคาขาย</label><input id="pPrice" type="number" min="0" step="0.01"></div>
+          <div><label>จุดเตือนสต๊อก</label><input id="pMin" type="number" min="0" value="0"></div>
+          <div><label>หน่วยขาย</label><input id="pUnit" value="ชิ้น"></div>
         </div>
-        <div class="actions">
-          <button class="primary" onclick="saveProduct()">บันทึกสินค้า</button>
-        </div>
+        <div class="actions"><button class="primary" onclick="saveProduct()">บันทึกสินค้า</button></div>
+        <p class="muted">ใช้รหัสบาร์โค้ดเป็น SKU เพื่อให้กล้องค้นหาสินค้าได้ตรงกัน</p>
       </div>
-
       <div class="panel">
         <h2>รายการสินค้า</h2>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>SKU</th><th>สินค้า</th><th>ราคา</th><th>คงเหลือ</th><th>สถานะ</th>
-              </tr>
-            </thead>
+            <thead><tr><th>SKU / Barcode</th><th>สินค้า</th><th>ราคา</th><th>คงเหลือ</th><th>สถานะ</th></tr></thead>
             <tbody id="productTable"></tbody>
           </table>
         </div>
@@ -519,22 +270,11 @@ th {
     <section id="page-receive" class="hidden">
       <div class="panel">
         <h2>📥 รับสินค้าเข้าสต๊อก</h2>
-
-        <label>สินค้า</label>
-        <select id="receiveSku"></select>
-
-        <label>จำนวนรับเข้า</label>
-        <input id="receiveQty" type="number" min="0.01" step="0.01">
-
-        <label>ต้นทุนรวมของล็อตนี้ (บาท)</label>
-        <input id="receiveCost" type="number" min="0.01" step="0.01">
-
-        <label>วันหมดอายุ (ไม่บังคับ)</label>
-        <input id="receiveExpiry" type="date">
-
-        <div class="actions">
-          <button class="primary" onclick="receiveStock()">ยืนยันรับสินค้า</button>
-        </div>
+        <label>สินค้า</label><select id="receiveSku"></select>
+        <label>จำนวนรับเข้า</label><input id="receiveQty" type="number" min="0.01" step="0.01">
+        <label>ต้นทุนรวมของล็อตนี้ (บาท)</label><input id="receiveCost" type="number" min="0.01" step="0.01">
+        <label>วันหมดอายุ (ไม่บังคับ)</label><input id="receiveExpiry" type="date">
+        <div class="actions"><button class="primary" onclick="receiveStock()">ยืนยันรับสินค้า</button></div>
       </div>
     </section>
 
@@ -542,39 +282,20 @@ th {
       <div class="panel">
         <h2>⛽ ระบบน้ำมัน</h2>
         <div class="stats">
-          <div class="stat">
-            <span class="muted">ลิตรซื้อสะสม</span>
-            <strong id="fuelBought">0</strong>
-          </div>
-          <div class="stat">
-            <span class="muted">ลิตรขายสะสม</span>
-            <strong id="fuelSold">0</strong>
-          </div>
-          <div class="stat">
-            <span class="muted">ลิตรคงเหลือ</span>
-            <strong id="fuelRemaining">0</strong>
-          </div>
+          <div class="stat"><span class="muted">ลิตรซื้อสะสม</span><strong id="fuelBought">0</strong></div>
+          <div class="stat"><span class="muted">ลิตรขายสะสม</span><strong id="fuelSold">0</strong></div>
+          <div class="stat"><span class="muted">ลิตรคงเหลือ</span><strong id="fuelRemaining">0</strong></div>
         </div>
-
         <h3>รับน้ำมันเข้า</h3>
-        <label>จำนวนลิตร</label>
-        <input id="fuelBuyLiters" type="number" min="0.01" step="0.01">
-        <label>ต้นทุนรวม</label>
-        <input id="fuelBuyCost" type="number" min="0.01" step="0.01">
+        <label>จำนวนลิตร</label><input id="fuelBuyLiters" type="number" min="0.01" step="0.01">
+        <label>ต้นทุนรวม</label><input id="fuelBuyCost" type="number" min="0.01" step="0.01">
         <button class="primary" onclick="fuelBuy()">บันทึกรับน้ำมัน</button>
-
         <hr style="border:0;border-top:1px dashed var(--line);margin:20px 0">
-
         <h3>ขายน้ำมัน</h3>
-        <label>จำนวนลิตรที่ขาย</label>
-        <input id="fuelSellLiters" type="number" min="0.01" step="0.01">
-        <label>ยอดขาย (บาท)</label>
-        <input id="fuelSellAmount" type="number" min="0.01" step="0.01">
+        <label>จำนวนลิตรที่ขาย</label><input id="fuelSellLiters" type="number" min="0.01" step="0.01">
+        <label>ยอดขาย (บาท)</label><input id="fuelSellAmount" type="number" min="0.01" step="0.01">
         <label>ช่องทางรับเงิน</label>
-        <select id="fuelMethod">
-          <option>เงินสด</option>
-          <option>โอน</option>
-        </select>
+        <select id="fuelMethod"><option>เงินสด</option><option>โอน</option></select>
         <button class="green" onclick="fuelSell()">บันทึกขายน้ำมัน</button>
       </div>
     </section>
@@ -582,32 +303,40 @@ th {
     <section id="page-expense" class="hidden">
       <div class="panel">
         <h2>💸 บันทึกค่าใช้จ่าย</h2>
-        <label>รายการ</label>
-        <input id="expenseTitle" placeholder="เช่น ค่าไฟ ค่าน้ำ">
-        <label>จำนวนเงิน</label>
-        <input id="expenseAmount" type="number" min="0.01" step="0.01">
+        <label>รายการ</label><input id="expenseTitle" placeholder="เช่น ค่าไฟ ค่าน้ำ">
+        <label>จำนวนเงิน</label><input id="expenseAmount" type="number" min="0.01" step="0.01">
         <label>ช่องทางจ่าย</label>
-        <select id="expenseMethod">
-          <option>เงินสด</option>
-          <option>โอน</option>
-        </select>
-        <div class="actions">
-          <button class="primary" onclick="saveExpense()">บันทึกค่าใช้จ่าย</button>
-        </div>
+        <select id="expenseMethod"><option>เงินสด</option><option>โอน</option></select>
+        <div class="actions"><button class="primary" onclick="saveExpense()">บันทึกค่าใช้จ่าย</button></div>
       </div>
     </section>
 
     <section id="page-reports" class="hidden">
       <div class="panel">
         <h2>📊 รายงาน</h2>
-        <label>เลือกช่วงเวลา</label>
-        <input id="reportPeriod" type="month">
+        <label>เลือกเดือน</label><input id="reportPeriod" type="month">
         <button class="primary" onclick="loadReport()">ดูรายงาน</button>
         <div id="reportResult" style="margin-top:18px"></div>
       </div>
     </section>
-
   </main>
+</div>
+
+<!-- Camera scanner dialog -->
+<div id="scannerOverlay" class="scanner-overlay hidden">
+  <div class="scanner-box">
+    <h2>📷 สแกนบาร์โค้ดสินค้า</h2>
+    <p class="muted">วางบาร์โค้ดให้อยู่ในกรอบสีเขียว</p>
+    <div class="scanner-video-wrap">
+      <video id="scannerVideo" autoplay muted playsinline></video>
+      <div class="scan-frame"></div>
+    </div>
+    <div id="scannerStatus" class="scan-hint">กำลังเตรียมกล้อง...</div>
+    <div class="scanner-actions" style="margin-top:14px">
+      <button class="danger" onclick="stopScanner()">ปิดกล้อง</button>
+      <button class="blue" onclick="switchCamera()">เปลี่ยนกล้อง</button>
+    </div>
+  </div>
 </div>
 
 <div id="toast"></div>
@@ -615,589 +344,452 @@ th {
 <script>
 'use strict';
 
-/* =========================================================
-   CLIENT CONFIGURATION
-   PIN is kept in memory only.
-   API URL is not saved to localStorage.
-   ========================================================= */
-
 let API_URL = '';
 let PIN = '';
-let state = {
-  products: [],
-  cart: [],
-  fuel: null,
-  today: {}
-};
-
-// Keep same transaction ID if request must be retried.
+let state = {products:[],cart:[],fuel:null,today:{}};
 let pendingSale = null;
+
+/* Scanner state */
+let cameraStream = null;
+let scannerDetector = null;
+let scannerActive = false;
+let scannerBusy = false;
+let cameraFacing = 'environment';
+let lastScannedCode = '';
+let lastScannedAt = 0;
 
 const $ = id => document.getElementById(id);
 
-function money(n) {
-  return Number(n || 0).toLocaleString('th-TH', {
-    style: 'currency',
-    currency: 'THB'
+function money(n){
+  return Number(n||0).toLocaleString('th-TH',{
+    style:'currency',currency:'THB'
   });
 }
-
-function numberValue(id) {
-  return Number($(id).value || 0);
+function numberValue(id){return Number($(id).value||0)}
+function newId(){
+  return 'POS_'+Date.now().toString(36)+'_'+crypto.randomUUID().replace(/-/g,'');
 }
-
-function newId() {
-  return 'POS_' +
-    Date.now().toString(36) + '_' +
-    crypto.randomUUID().replace(/-/g, '');
-}
-
-function toast(message) {
-  const el = $('toast');
-  el.textContent = message;
-  el.style.display = 'block';
-
+function toast(message){
+  const el=$('toast');
+  el.textContent=message;
+  el.style.display='block';
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => {
-    el.style.display = 'none';
-  }, 3500);
+  toast.timer=setTimeout(()=>el.style.display='none',3500);
 }
+function escapeHtml(value){
+  return String(value==null?'':value)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+    .replace(/'/g,'&#039;');
+}
+function escapeAttr(value){return escapeHtml(value)}
 
-async function api(action, data = {}) {
-  if (!API_URL || !PIN) {
-    throw new Error('กรุณาเข้าสู่ระบบใหม่');
-  }
-
-  const response = await fetch(API_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'text/plain;charset=utf-8'
-    },
-    body: JSON.stringify({
-      pin: PIN,
-      action: action,
-      data: data
-    })
+async function api(action,data={}){
+  if(!API_URL||!PIN)throw new Error('กรุณาเข้าสู่ระบบใหม่');
+  const response=await fetch(API_URL,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({pin:PIN,action:action,data:data})
   });
-
-  if (!response.ok) {
-    throw new Error('เชื่อมต่อ Backend ไม่สำเร็จ');
-  }
-
-  const result = await response.json();
-
-  if (!result.ok) {
-    const err = new Error(result.error || 'เกิดข้อผิดพลาด');
-    err.retryable = !!result.retryable;
+  if(!response.ok)throw new Error('เชื่อมต่อ Backend ไม่สำเร็จ');
+  const result=await response.json();
+  if(!result.ok){
+    const err=new Error(result.error||'เกิดข้อผิดพลาด');
+    err.retryable=!!result.retryable;
     throw err;
   }
-
   return result.data;
 }
 
-/* =========================================================
-   LOGIN / LOGOUT
-   ========================================================= */
-
-async function login() {
-  const url = $('apiUrl').value.trim();
-  const pin = $('pin').value.trim();
-
-  if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)) {
-    toast('กรุณากรอก Web App URL ที่ลงท้ายด้วย /exec');
-    return;
+/* LOGIN */
+async function login(){
+  const url=$('apiUrl').value.trim();
+  const pin=$('pin').value.trim();
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)){
+    toast('กรุณากรอก Web App URL ที่ลงท้ายด้วย /exec');return;
   }
-
-  if (!/^\d{8,12}$/.test(pin)) {
-    toast('PIN ต้องเป็นตัวเลข 8-12 หลัก');
-    return;
-  }
-
-  API_URL = url;
-  PIN = pin;
-  $('loginBtn').disabled = true;
-
-  try {
+  if(!/^\d{8,12}$/.test(pin)){toast('PIN ต้องเป็นตัวเลข 8-12 หลัก');return}
+  API_URL=url;PIN=pin;$('loginBtn').disabled=true;
+  try{
     await api('health');
-
     $('loginScreen').classList.add('hidden');
     $('app').classList.remove('hidden');
     $('logoutBtn').classList.remove('hidden');
-    $('connection').textContent = '🟢 เชื่อมต่อแล้ว';
-
-    $('pin').value = '';
-
+    $('connection').textContent='🟢 เชื่อมต่อแล้ว';
+    $('pin').value='';
     await refresh();
     toast('เข้าสู่ระบบสำเร็จ');
-
-  } catch (err) {
-    PIN = '';
-    toast(err.message);
-  } finally {
-    $('loginBtn').disabled = false;
-  }
+  }catch(err){
+    PIN='';toast(err.message);
+  }finally{$('loginBtn').disabled=false}
 }
-
-function logout() {
-  PIN = '';
-  API_URL = '';
-  pendingSale = null;
-  state.cart = [];
-
+function logout(){
+  stopScanner();
+  PIN='';API_URL='';pendingSale=null;state.cart=[];
   $('app').classList.add('hidden');
   $('loginScreen').classList.remove('hidden');
   $('logoutBtn').classList.add('hidden');
-  $('connection').textContent = 'ยังไม่เชื่อมต่อ';
-
-  $('apiUrl').value = '';
-  $('pin').value = '';
+  $('connection').textContent='ยังไม่เชื่อมต่อ';
+  $('apiUrl').value='';$('pin').value='';
 }
 
-/* =========================================================
-   NAVIGATION
-   ========================================================= */
-
-function showPage(name, button) {
-  document.querySelectorAll('main > section')
-    .forEach(el => el.classList.add('hidden'));
-
-  $('page-' + name).classList.remove('hidden');
-
-  document.querySelectorAll('nav button')
-    .forEach(el => el.classList.remove('active'));
-
-  if (button) button.classList.add('active');
-
-  if (name === 'products') renderProductTable();
-  if (name === 'receive') renderReceiveOptions();
-  if (name === 'sales') renderProducts();
+/* NAVIGATION */
+function showPage(name,button){
+  stopScanner();
+  document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));
+  $('page-'+name).classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  if(button)button.classList.add('active');
+  if(name==='products')renderProductTable();
+  if(name==='receive')renderReceiveOptions();
+  if(name==='sales')renderProducts();
 }
 
-/* =========================================================
-   LOAD DATA
-   ========================================================= */
-
-async function refresh() {
-  const data = await api('load');
-
-  state.products = data.products || [];
-  state.today = data.today || {};
-  state.fuel = data.fuel || {};
-
-  renderProducts();
-  renderCart();
-  renderProductTable();
-  renderReceiveOptions();
-  renderStats();
-  renderFuel();
+/* LOAD */
+async function refresh(){
+  const data=await api('load');
+  state.products=data.products||[];
+  state.today=data.today||{};
+  state.fuel=data.fuel||{};
+  renderProducts();renderCart();renderProductTable();
+  renderReceiveOptions();renderStats();renderFuel();
+}
+function renderStats(){
+  $('todaySales').textContent=money(state.today.sales);
+  $('todayFuel').textContent=money(state.today.fuelSales);
+  $('todayExpense').textContent=money(state.today.expenses);
+}
+function renderFuel(){
+  const f=state.fuel||{};
+  $('fuelBought').textContent=Number(f.boughtLiters||0).toLocaleString('th-TH');
+  $('fuelSold').textContent=Number(f.soldLiters||0).toLocaleString('th-TH');
+  $('fuelRemaining').textContent=Number(f.remainingLiters||0).toLocaleString('th-TH');
 }
 
-function renderStats() {
-  $('todaySales').textContent = money(state.today.sales);
-  $('todayFuel').textContent = money(state.today.fuelSales);
-  $('todayExpense').textContent = money(state.today.expenses);
-}
-
-function renderFuel() {
-  const f = state.fuel || {};
-
-  $('fuelBought').textContent =
-    Number(f.boughtLiters || 0).toLocaleString('th-TH');
-
-  $('fuelSold').textContent =
-    Number(f.soldLiters || 0).toLocaleString('th-TH');
-
-  $('fuelRemaining').textContent =
-    Number(f.remainingLiters || 0).toLocaleString('th-TH');
-}
-
-/* =========================================================
-   PRODUCTS
-   ========================================================= */
-
-function renderProducts() {
-  const q = $('searchProduct').value.trim().toLowerCase();
-
-  const list = state.products.filter(p =>
-    p.active &&
-    (
-      p.name.toLowerCase().includes(q) ||
-      p.sku.toLowerCase().includes(q)
-    )
-  );
-
-  $('productGrid').innerHTML = list.map(p => `
+/* PRODUCTS */
+function renderProducts(){
+  const q=$('searchProduct').value.trim().toLowerCase();
+  const list=state.products.filter(p=>p.active&&(
+    String(p.name||'').toLowerCase().includes(q)||
+    String(p.sku||'').toLowerCase().includes(q)
+  ));
+  $('productGrid').innerHTML=list.map(p=>`
     <button class="product" onclick="addToCart('${escapeAttr(p.sku)}')">
       <strong>🐱 ${escapeHtml(p.name)}</strong>
       <span>${money(p.price)}</span>
-      <small>คงเหลือ ${Number(p.stock || 0)}</small>
+      <small>คงเหลือ ${Number(p.stock||0)}</small>
+      <small>${escapeHtml(p.sku)}</small>
     </button>
-  `).join('') || '<p class="muted">ไม่พบสินค้า</p>';
+  `).join('')||'<p class="muted">ไม่พบสินค้า</p>';
 }
-
-function renderProductTable() {
-  $('productTable').innerHTML = state.products.map(p => `
-    <tr>
-      <td>${escapeHtml(p.sku)}</td>
-      <td>${escapeHtml(p.name)}</td>
-      <td>${money(p.price)}</td>
-      <td>${Number(p.stock || 0)}</td>
-      <td>${p.active ? 'เปิดขาย' : 'ปิดขาย'}</td>
-    </tr>
+function renderProductTable(){
+  $('productTable').innerHTML=state.products.map(p=>`
+    <tr><td>${escapeHtml(p.sku)}</td><td>${escapeHtml(p.name)}</td>
+    <td>${money(p.price)}</td><td>${Number(p.stock||0)}</td>
+    <td>${p.active?'เปิดขาย':'ปิดขาย'}</td></tr>
   `).join('');
 }
-
-function renderReceiveOptions() {
-  $('receiveSku').innerHTML = state.products
-    .filter(p => p.active)
-    .map(p => `
-      <option value="${escapeAttr(p.sku)}">
-        ${escapeHtml(p.name)} (${escapeHtml(p.sku)})
-      </option>
-    `).join('');
+function renderReceiveOptions(){
+  $('receiveSku').innerHTML=state.products.filter(p=>p.active).map(p=>`
+    <option value="${escapeAttr(p.sku)}">${escapeHtml(p.name)} (${escapeHtml(p.sku)})</option>
+  `).join('');
 }
-
-async function saveProduct() {
-  const data = {
-    sku: $('pSku').value.trim(),
-    name: $('pName').value.trim(),
-    category: $('pCategory').value.trim(),
-    price: numberValue('pPrice'),
-    minStock: numberValue('pMin'),
-    unit: $('pUnit').value.trim(),
-    active: true
+async function saveProduct(){
+  const data={
+    sku:$('pSku').value.trim(),name:$('pName').value.trim(),
+    category:$('pCategory').value.trim(),price:numberValue('pPrice'),
+    minStock:numberValue('pMin'),unit:$('pUnit').value.trim(),active:true
   };
-
-  try {
-    await api('saveProduct', data);
-    await refresh();
-    toast('บันทึกสินค้าแล้ว');
-  } catch (err) {
-    toast(err.message);
-  }
+  try{await api('saveProduct',data);await refresh();toast('บันทึกสินค้าแล้ว')}
+  catch(err){toast(err.message)}
 }
 
-/* =========================================================
-   CART
-   ========================================================= */
-
-function addToCart(sku) {
-  const p = state.products.find(x => x.sku === sku);
-
-  if (!p || !p.active) return;
-
-  const found = state.cart.find(x => x.sku === sku);
-
-  if (found) {
-    found.qty += 1;
-  } else {
-    state.cart.push({
-      sku: p.sku,
-      name: p.name,
-      price: Number(p.price),
-      qty: 1
-    });
-  }
-
-  pendingSale = null;
-  renderCart();
-}
-
-function changeQty(sku, delta) {
-  const item = state.cart.find(x => x.sku === sku);
-  if (!item) return;
-
-  item.qty += delta;
-
-  if (item.qty <= 0) {
-    state.cart = state.cart.filter(x => x.sku !== sku);
-  }
-
-  pendingSale = null;
-  renderCart();
-}
-
-function cartTotal() {
-  return state.cart.reduce(
-    (sum, item) => sum + item.price * item.qty,
-    0
+/* BARCODE LOOKUP */
+function findProductByBarcode(code){
+  const normalized=String(code||'').trim();
+  return state.products.find(p=>
+    String(p.sku||'').trim()===normalized && p.active
   );
 }
+function handleScannedCode(code){
+  const product=findProductByBarcode(code);
+  if(!product){
+    $('searchProduct').value=code;
+    renderProducts();
+    toast('ไม่พบรหัส '+code+' กรุณาตรวจสอบ SKU ของสินค้า');
+    return;
+  }
+  addToCart(product.sku);
+  $('searchProduct').value='';
+  renderProducts();
+  toast('เพิ่ม '+product.name+' ลงตะกร้าแล้ว');
+}
+function searchEnter(event){
+  if(event.key!=='Enter')return;
+  const code=$('searchProduct').value.trim();
+  if(!code)return;
+  const product=findProductByBarcode(code);
+  if(product){
+    addToCart(product.sku);
+    $('searchProduct').value='';
+    renderProducts();
+  }else{
+    renderProducts();
+    toast('ไม่พบสินค้า รหัส '+code);
+  }
+}
 
-function renderCart() {
-  $('cartList').innerHTML = state.cart.map(item => `
+/* CAMERA SCANNER */
+async function startScanner(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast('เบราว์เซอร์นี้ไม่รองรับกล้อง หรือเว็บไซต์ไม่ได้เปิดผ่าน HTTPS');
+    return;
+  }
+  if(!('BarcodeDetector' in window)){
+    toast('มือถือหรือเบราว์เซอร์นี้ยังไม่รองรับ BarcodeDetector กรุณาใช้ช่องค้นหาหรือเครื่องสแกนภายนอก');
+    return;
+  }
+  try{
+    const supported=await BarcodeDetector.getSupportedFormats();
+    const wanted=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','codabar'];
+    const formats=wanted.filter(x=>supported.includes(x));
+    if(!formats.length){
+      toast('กล้องไม่รองรับรูปแบบบาร์โค้ดที่ต้องการ');
+      return;
+    }
+    scannerDetector=new BarcodeDetector({formats});
+    $('scannerOverlay').classList.remove('hidden');
+    $('scannerStatus').textContent='กำลังเปิดกล้อง...';
+    await openCamera();
+  }catch(err){
+    stopScanner();
+    toast('เปิดกล้องไม่สำเร็จ: '+err.message);
+  }
+}
+async function openCamera(){
+  if(cameraStream){
+    cameraStream.getTracks().forEach(track=>track.stop());
+    cameraStream=null;
+  }
+  cameraStream=await navigator.mediaDevices.getUserMedia({
+    audio:false,
+    video:{
+      facingMode:{ideal:cameraFacing},
+      width:{ideal:1280},
+      height:{ideal:720}
+    }
+  });
+  const video=$('scannerVideo');
+  video.srcObject=cameraStream;
+  await video.play();
+  scannerActive=true;
+  $('scannerStatus').textContent='พร้อมสแกน กรุณาเล็งบาร์โค้ดให้อยู่ในกรอบ';
+  scanLoop();
+}
+async function scanLoop(){
+  if(!scannerActive||scannerBusy)return;
+  const video=$('scannerVideo');
+  if(video.readyState>=2){
+    scannerBusy=true;
+    try{
+      const codes=await scannerDetector.detect(video);
+      if(codes&&codes.length){
+        const code=String(codes[0].rawValue||'').trim();
+        const now=Date.now();
+        if(code&&!(code===lastScannedCode&&now-lastScannedAt<1800)){
+          lastScannedCode=code;lastScannedAt=now;
+          scannerActive=false;
+          stopCameraOnly();
+          $('scannerOverlay').classList.add('hidden');
+          handleScannedCode(code);
+          scannerBusy=false;
+          return;
+        }
+      }
+    }catch(err){
+      $('scannerStatus').textContent='กำลังอ่านบาร์โค้ด...';
+    }
+    scannerBusy=false;
+  }
+  if(scannerActive)setTimeout(scanLoop,180);
+}
+function stopCameraOnly(){
+  scannerActive=false;
+  if(cameraStream){
+    cameraStream.getTracks().forEach(track=>track.stop());
+    cameraStream=null;
+  }
+  $('scannerVideo').srcObject=null;
+}
+function stopScanner(){
+  scannerActive=false;
+  stopCameraOnly();
+  $('scannerOverlay').classList.add('hidden');
+}
+async function switchCamera(){
+  if(!scannerActive&&!cameraStream)return;
+  cameraFacing=cameraFacing==='environment'?'user':'environment';
+  try{
+    await openCamera();
+  }catch(err){
+    stopScanner();
+    toast('เปลี่ยนกล้องไม่สำเร็จ: '+err.message);
+  }
+}
+
+/* CART */
+function addToCart(sku){
+  const p=state.products.find(x=>x.sku===sku);
+  if(!p||!p.active)return;
+  const found=state.cart.find(x=>x.sku===sku);
+  if(found)found.qty+=1;
+  else state.cart.push({sku:p.sku,name:p.name,price:Number(p.price),qty:1});
+  pendingSale=null;
+  renderCart();
+}
+function changeQty(sku,delta){
+  const item=state.cart.find(x=>x.sku===sku);
+  if(!item)return;
+  item.qty+=delta;
+  if(item.qty<=0)state.cart=state.cart.filter(x=>x.sku!==sku);
+  pendingSale=null;renderCart();
+}
+function cartTotal(){
+  return state.cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+}
+function renderCart(){
+  $('cartList').innerHTML=state.cart.map(item=>`
     <div class="cart-row">
-      <div>
-        <strong>${escapeHtml(item.name)}</strong>
-        <div class="muted">${money(item.price)} x ${item.qty}</div>
-      </div>
-      <div>${money(item.price * item.qty)}</div>
+      <div><strong>${escapeHtml(item.name)}</strong>
+        <div class="muted">${money(item.price)} x ${item.qty}</div></div>
+      <div>${money(item.price*item.qty)}</div>
       <div>
         <button onclick="changeQty('${escapeAttr(item.sku)}',-1)">−</button>
         <button onclick="changeQty('${escapeAttr(item.sku)}',1)">+</button>
       </div>
     </div>
-  `).join('') || '<p class="muted">ยังไม่มีสินค้าในตะกร้า</p>';
-
-  $('cartTotal').textContent = money(cartTotal());
+  `).join('')||'<p class="muted">ยังไม่มีสินค้าในตะกร้า</p>';
+  $('cartTotal').textContent=money(cartTotal());
+}
+function clearCart(){
+  if(!confirm('ต้องการล้างตะกร้าหรือไม่?'))return;
+  state.cart=[];pendingSale=null;renderCart();
 }
 
-function clearCart() {
-  if (!confirm('ต้องการล้างตะกร้าหรือไม่?')) return;
-
-  state.cart = [];
-  pendingSale = null;
-  renderCart();
-}
-
-/* =========================================================
-   CHECKOUT
-   ========================================================= */
-
-async function checkout() {
-  if (!state.cart.length) {
-    toast('กรุณาเลือกสินค้าก่อน');
-    return;
+/* CHECKOUT */
+async function checkout(){
+  if(!state.cart.length){toast('กรุณาเลือกสินค้าก่อน');return}
+  const total=cartTotal(),cash=numberValue('cashInput'),transfer=numberValue('transferInput');
+  if(cash<0||transfer<0){toast('จำนวนเงินไม่ถูกต้อง');return}
+  if(cash+transfer>total){toast('ยอดรับชำระเกินยอดขาย');return}
+  if(cash+transfer<total&&!$('customerInput').value.trim()){
+    toast('กรุณาระบุชื่อลูกค้าสำหรับยอดค้าง');return
   }
-
-  const total = cartTotal();
-  const cash = numberValue('cashInput');
-  const transfer = numberValue('transferInput');
-
-  if (cash < 0 || transfer < 0) {
-    toast('จำนวนเงินไม่ถูกต้อง');
-    return;
-  }
-
-  if (cash + transfer > total) {
-    toast('ยอดรับชำระเกินยอดขาย');
-    return;
-  }
-
-  if (
-    cash + transfer < total &&
-    !$('customerInput').value.trim()
-  ) {
-    toast('กรุณาระบุชื่อลูกค้าสำหรับยอดค้าง');
-    return;
-  }
-
-  // Keep the same ID if the request times out.
-  if (!pendingSale) {
-    pendingSale = {
-      transactionId: newId(),
-      items: state.cart.map(x => ({
-        sku: x.sku,
-        qty: x.qty
-      })),
-      cash: cash,
-      transfer: transfer,
-      customer: $('customerInput').value.trim()
+  if(!pendingSale){
+    pendingSale={
+      transactionId:newId(),
+      items:state.cart.map(x=>({sku:x.sku,qty:x.qty})),
+      cash:cash,transfer:transfer,
+      customer:$('customerInput').value.trim()
     };
   }
-
-  $('checkoutBtn').disabled = true;
-
-  try {
-    await api('sell', pendingSale);
-
-    state.cart = [];
-    pendingSale = null;
-
-    $('cashInput').value = '0';
-    $('transferInput').value = '0';
-    $('customerInput').value = '';
-
-    await refresh();
-    toast('บันทึกการขายสำเร็จ');
-
-  } catch (err) {
-    toast(
-      err.message +
-      ' — หากเป็นปัญหาเครือข่าย ให้กดบันทึกซ้ำโดยไม่เปลี่ยนตะกร้า'
-    );
-  } finally {
-    $('checkoutBtn').disabled = false;
-  }
+  $('checkoutBtn').disabled=true;
+  try{
+    await api('sell',pendingSale);
+    state.cart=[];pendingSale=null;
+    $('cashInput').value='0';$('transferInput').value='0';
+    $('customerInput').value='';
+    await refresh();toast('บันทึกการขายสำเร็จ');
+  }catch(err){
+    toast(err.message+' — หากเครือข่ายขัดข้อง ให้ลองส่งรายการเดิมซ้ำ');
+  }finally{$('checkoutBtn').disabled=false}
 }
 
-/* =========================================================
-   RECEIVE
-   ========================================================= */
-
-async function receiveStock() {
-  const data = {
-    transactionId: newId(),
-    sku: $('receiveSku').value,
-    qty: numberValue('receiveQty'),
-    totalCost: numberValue('receiveCost'),
-    expiry: $('receiveExpiry').value
+/* RECEIVE */
+async function receiveStock(){
+  const data={
+    transactionId:newId(),sku:$('receiveSku').value,
+    qty:numberValue('receiveQty'),totalCost:numberValue('receiveCost'),
+    expiry:$('receiveExpiry').value
   };
-
-  try {
-    await api('receive', data);
-
-    $('receiveQty').value = '';
-    $('receiveCost').value = '';
-    $('receiveExpiry').value = '';
-
-    await refresh();
-    toast('รับสินค้าเข้าสต๊อกแล้ว');
-
-  } catch (err) {
-    toast(err.message);
-  }
+  try{
+    await api('receive',data);
+    $('receiveQty').value='';$('receiveCost').value='';$('receiveExpiry').value='';
+    await refresh();toast('รับสินค้าเข้าสต๊อกแล้ว');
+  }catch(err){toast(err.message)}
 }
 
-/* =========================================================
-   FUEL
-   ========================================================= */
-
-async function fuelBuy() {
-  const data = {
-    transactionId: newId(),
-    liters: numberValue('fuelBuyLiters'),
-    cost: numberValue('fuelBuyCost')
+/* FUEL */
+async function fuelBuy(){
+  const data={transactionId:newId(),liters:numberValue('fuelBuyLiters'),cost:numberValue('fuelBuyCost')};
+  try{
+    await api('fuelBuy',data);
+    $('fuelBuyLiters').value='';$('fuelBuyCost').value='';
+    await refresh();toast('บันทึกรับน้ำมันแล้ว');
+  }catch(err){toast(err.message)}
+}
+async function fuelSell(){
+  const data={
+    transactionId:newId(),liters:numberValue('fuelSellLiters'),
+    amount:numberValue('fuelSellAmount'),method:$('fuelMethod').value
   };
-
-  try {
-    await api('fuelBuy', data);
-
-    $('fuelBuyLiters').value = '';
-    $('fuelBuyCost').value = '';
-
-    await refresh();
-    toast('บันทึกรับน้ำมันแล้ว');
-
-  } catch (err) {
-    toast(err.message);
-  }
+  try{
+    await api('fuelSell',data);
+    $('fuelSellLiters').value='';$('fuelSellAmount').value='';
+    await refresh();toast('บันทึกขายน้ำมันแล้ว');
+  }catch(err){toast(err.message)}
 }
 
-async function fuelSell() {
-  const data = {
-    transactionId: newId(),
-    liters: numberValue('fuelSellLiters'),
-    amount: numberValue('fuelSellAmount'),
-    method: $('fuelMethod').value
+/* EXPENSE */
+async function saveExpense(){
+  const data={
+    transactionId:newId(),title:$('expenseTitle').value.trim(),
+    amount:numberValue('expenseAmount'),method:$('expenseMethod').value
   };
-
-  try {
-    await api('fuelSell', data);
-
-    $('fuelSellLiters').value = '';
-    $('fuelSellAmount').value = '';
-
-    await refresh();
-    toast('บันทึกขายน้ำมันแล้ว');
-
-  } catch (err) {
-    toast(err.message);
-  }
+  try{
+    await api('expense',data);
+    $('expenseTitle').value='';$('expenseAmount').value='';
+    await refresh();toast('บันทึกค่าใช้จ่ายแล้ว');
+  }catch(err){toast(err.message)}
 }
 
-/* =========================================================
-   EXPENSE
-   ========================================================= */
-
-async function saveExpense() {
-  const data = {
-    transactionId: newId(),
-    title: $('expenseTitle').value.trim(),
-    amount: numberValue('expenseAmount'),
-    method: $('expenseMethod').value
-  };
-
-  try {
-    await api('expense', data);
-
-    $('expenseTitle').value = '';
-    $('expenseAmount').value = '';
-
-    await refresh();
-    toast('บันทึกค่าใช้จ่ายแล้ว');
-
-  } catch (err) {
-    toast(err.message);
-  }
-}
-
-/* =========================================================
-   REPORT
-   ========================================================= */
-
-async function loadReport() {
-  const period = $('reportPeriod').value;
-
-  if (!period) {
-    toast('กรุณาเลือกเดือน');
-    return;
-  }
-
-  try {
-    const r = await api('report', { period });
-
-    const rows = [
-      ['ยอดขายสินค้า', r.sales],
-      ['ต้นทุนขายสินค้า', r.cogs],
-      ['กำไรขั้นต้นสินค้า', r.grossProfit],
-      ['ยอดขายน้ำมัน', r.fuelSales],
-      ['น้ำมันขาย (ลิตร)', r.fuelLiters],
-      ['เงินสดรับ', r.cashReceived],
-      ['เงินโอนรับ', r.transferReceived],
-      ['ยอดขายเชื่อคงเหลือ', r.creditOutstanding],
-      ['ค่าใช้จ่าย', r.expenses],
-      ['กำไรสุทธิสินค้า ก่อนต้นทุนน้ำมัน', r.netProfitBeforeFuelCost]
+/* REPORT */
+async function loadReport(){
+  const period=$('reportPeriod').value;
+  if(!period){toast('กรุณาเลือกเดือน');return}
+  try{
+    const r=await api('report',{period});
+    const rows=[
+      ['ยอดขายสินค้า',r.sales],
+      ['ต้นทุนขายสินค้า',r.cogs],
+      ['กำไรขั้นต้นสินค้า',r.grossProfit],
+      ['ยอดขายน้ำมัน',r.fuelSales],
+      ['น้ำมันขาย (ลิตร)',r.fuelLiters],
+      ['เงินสดรับ',r.cashReceived],
+      ['เงินโอนรับ',r.transferReceived],
+      ['ยอดขายเชื่อคงเหลือ',r.creditOutstanding],
+      ['ค่าใช้จ่าย',r.expenses],
+      ['กำไรสุทธิสินค้า ก่อนต้นทุนน้ำมัน',r.netProfitBeforeFuelCost]
     ];
-
-    $('reportResult').innerHTML = `
-      <div class="table-wrap">
-        <table>
-          <tbody>
-            ${rows.map(row => `
-              <tr>
-                <th>${escapeHtml(row[0])}</th>
-                <td>${typeof row[1] === 'number' ? money(row[1]) : row[1]}</td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
-
-  } catch (err) {
-    toast(err.message);
-  }
+    $('reportResult').innerHTML=`
+      <div class="table-wrap"><table><tbody>
+      ${rows.map(row=>`<tr><th>${escapeHtml(row[0])}</th>
+      <td>${typeof row[1]==='number'?money(row[1]):escapeHtml(row[1])}</td></tr>`).join('')}
+      </tbody></table></div>`;
+  }catch(err){toast(err.message)}
 }
 
-/* =========================================================
-   HTML ESCAPING
-   ========================================================= */
-
-function escapeHtml(value) {
-  return String(value == null ? '' : value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
-function escapeAttr(value) {
-  return escapeHtml(value);
-}
-
-/* =========================================================
-   STARTUP
-   ========================================================= */
-
-(function init() {
-  const now = new Date();
-  $('reportPeriod').value =
-    now.getFullYear() + '-' +
-    String(now.getMonth() + 1).padStart(2, '0');
+/* STARTUP */
+(function init(){
+  const now=new Date();
+  $('reportPeriod').value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  $('scannerOverlay').addEventListener('click',event=>{
+    if(event.target===$('scannerOverlay'))stopScanner();
+  });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)stopScanner();
+  });
 })();
 </script>
-
 </body>
 </html>
