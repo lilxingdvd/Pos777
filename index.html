@@ -82,8 +82,11 @@ button:disabled{opacity:.5}
     <button id="new">ล้างฟอร์ม (สินค้าใหม่)</button>
     <div class="flex"><input id="code" placeholder="บาร์โค้ด"><button data-scan="code" class="y">สแกน</button></div>
     <input id="name" placeholder="ชื่อสินค้า">
+    <input id="sunit" list="units" placeholder="หน่วยขาย เช่น ขวด ซอง ฟอง">
+    <datalist id="units"><option value="ชิ้น"><option value="ขวด"><option value="กระป๋อง"><option value="ซอง"><option value="ถุง"><option value="ฟอง"><option value="กล่อง"></datalist>
+    <input id="packs" placeholder="หน่วยรับเข้า เช่น แพ็ก=6,ลัง=24 (ไม่มีให้เว้น)">
     <input id="pcat" list="cats" placeholder="หมวดหมู่"><datalist id="cats"></datalist>
-    <input id="price" type="number" placeholder="ราคาขายต่อชิ้น">
+    <input id="price" type="number" placeholder="ราคาขายต่อหน่วย">
     <input id="min" type="number" placeholder="เตือนเมื่อเหลือ">
     <select id="active"><option value="1">เปิดขาย</option><option value="">ปิดการขาย</option></select>
     <button id="save" class="g">บันทึกสินค้า</button>
@@ -99,9 +102,12 @@ button:disabled{opacity:.5}
     <div id="sub-in" hidden>
     <h2 id="rtitle">รับของเข้า</h2>
     <div class="flex"><input id="rcode" placeholder="บาร์โค้ด"><button data-scan="rcode" class="y">สแกน</button></div>
-    <input id="qty" type="number" placeholder="จำนวนชิ้น (รวมของแถม)">
-    <input id="full" type="number" placeholder="ราคาเต็มทั้งล็อต">
-    <input id="disc" type="number" placeholder="ส่วนลด">
+    <label>รับเป็น<select id="runit"><option value="1">ชิ้น</option></select></label>
+    <label>จำนวน (ลัง แพ็ก หรือชิ้น)<input id="rcount" type="number" inputmode="numeric"></label>
+    <label>ราคาต่อลัง แพ็ก หรือชิ้น<input id="rprice" type="number" inputmode="decimal"></label>
+    <input id="disc" type="number" placeholder="ส่วนลดรวม (บาท)">
+    <input id="rfree" type="number" inputmode="numeric" placeholder="ของแถม (นับเป็นหน่วยขาย)">
+    <input id="qty" type="hidden"><input id="full" type="hidden">
     <label>วันหมดอายุ (ไม่มีให้เว้น)<input id="exp" type="date"></label>
     <div id="unit" class="card"></div>
     <button id="recv" class="g">รับเข้าสต๊อก</button>
@@ -213,7 +219,7 @@ function drawExtra() {
   $('debts').innerHTML = db.debts.map(x => `<button data-debt="${esc(x.name)}">${esc(x.name)} ${x.amount < 0 ? "เครดิตคงเหลือ" : "ค้าง"} ${Math.abs(x.amount).toFixed(2)}฿</button>`).join('') || 'ไม่มีหนี้ค้าง';
   $('reports').innerHTML = reports.map(([title, r]) => `<details class="card" open><summary><b>${title}</b></summary>` + Object.entries(r).map(([k, v]) => `${k}: ${v.toFixed(2)}฿`).join('<br>') + '</details>').join('') + (table.length ? '<div class="card"><b>แยกรายเดือน: เข้า / ออก / กำไร</b><br>' + table.map(t => `เดือน ${t[0]}: ${t[1].toFixed(2)} / ${t[2].toFixed(2)} / ${t[3].toFixed(2)}`).join('<br>') + '</div>' : '');
   const paid = receipts.reduce((s, r) => s + r.qty * r.cost, 0), disc = receipts.reduce((s, r) => s + r.disc, 0);
-  $('receipts').innerHTML = receipts.map(r => `<div class="card"><b>${r.date} ${esc(r.name)} ${r.qty} ชิ้น</b><br>ราคาเต็ม ${r.full.toFixed(2)}฿ ส่วนลด ${r.disc.toFixed(2)}฿<br>จ่ายจริง ${(r.qty * r.cost).toFixed(2)}฿ ทุน/ชิ้น ${r.cost.toFixed(2)}฿<br>กำไร/ชิ้น ${((find(r.code)?.price || 0) - r.cost).toFixed(2)}฿ (ราคาขายปัจจุบัน)
+  $('receipts').innerHTML = receipts.map(r => `<div class="card"><b>${r.date} ${esc(r.name)} ${r.qty} ${esc(unitOf(find(r.code)))}</b><br>ราคาเต็ม ${r.full.toFixed(2)}฿ ส่วนลด ${r.disc.toFixed(2)}฿<br>จ่ายจริง ${(r.qty * r.cost).toFixed(2)}฿ ทุน/${esc(unitOf(find(r.code)))} ${r.cost.toFixed(2)}฿<br>กำไร/${esc(unitOf(find(r.code)))} ${((find(r.code)?.price || 0) - r.cost).toFixed(2)}฿ (ราคาขายปัจจุบัน)
     <div class="flex"><button data-elot="${esc(r.id)}">แก้ไข</button><button data-xlot="${esc(r.id)}" class="r">ยกเลิก</button></div></div>`).join('')
     + `<div class="card">ส่วนลดรวม ${disc.toFixed(2)}฿<br><b>จ่ายจริงรวม ${paid.toFixed(2)}฿</b></div>`;
   $('entries').innerHTML = entries.map(x => `<div class="card">${esc(x.text)}: ${x.amount.toFixed(2)}฿<button data-kind="${x.kind}" data-x="${esc(x.id)}">ยกเลิกรายการ</button></div>`).join('') || 'ไม่มีรายการ';
@@ -232,7 +238,7 @@ function drawPie() {
 function stockList() {
   const q = $('sq').value.toLowerCase(), cat = $('scat').value;
   const shown = db.products.filter(p => (!cat || p.cat === cat) && (p.name + p.code).toLowerCase().includes(q));
-  $('table').innerHTML = shown.map(p => `<button data-edit="${esc(p.code)}">${esc(p.name)}: เหลือ ${p.stock}, ทุนรวม ${p.value.toFixed(2)}฿${p.stock <= p.min ? ' (ใกล้หมด)' : ''}${p.expired ? ', หมดอายุ ' + p.expired : ''}${p.active ? '' : ' (ปิด)'}</button>`).join('')
+  $('table').innerHTML = shown.map(p => `<button data-edit="${esc(p.code)}">${esc(p.name)}: เหลือ ${stockText(p)}, ทุนรวม ${p.value.toFixed(2)}฿${p.stock <= p.min ? ' (ใกล้หมด)' : ''}${p.expired ? ', หมดอายุ ' + p.expired : ''}${p.active ? '' : ' (ปิด)'}</button>`).join('')
     + `<div class="card"><b>มูลค่าทุนรวม ${shown.reduce((s, p) => s + p.value, 0).toFixed(2)}฿</b></div>`;
 }
 
@@ -241,13 +247,52 @@ function subTab(t) {
   document.querySelectorAll('[data-sub]').forEach(b => b.className = b.dataset.sub === t ? 'y' : '');
 }
 
+const unitOf = p => p?.unit || 'ชิ้น';
+// "แพ็ก=6,ลัง=24" (ตัวเลขอย่างเดียวแบบเดิมยังใช้ได้)
+const packsOf = p => (p?.packs || '').split(',').filter(Boolean).map(x => {
+  const [a, b] = x.split('='), n = +(b || a);
+  return { n, name: b ? a : n >= 24 ? 'ลัง' : 'แพ็ก' };
+}).filter(u => u.n > 1).sort((a, b) => a.n - b.n);
+const unitName = (n, p) => n === 1 ? unitOf(p) : `${packsOf(p).find(u => u.n === n)?.name || 'บรรจุ'} ${n}`;
+const stockText = p => {
+  const big = packsOf(p).pop(), u = unitOf(p);
+  return `${p.stock} ${u}` + (big && p.stock >= big.n ? ` (${Math.floor(p.stock / big.n)} ${big.name} ${p.stock % big.n} ${u})` : '');
+};
+
+function fillPrice() {
+  const p = db.products.find(x => x.code === $('rcode').value.trim());
+  const found = p?.last.filter(l => l[0] === +$('runit').value).pop();
+  $('rprice').value = found ? found[1] : '';
+}
+
+// เลือกหน่วยและราคาตามครั้งล่าสุดของสินค้า
+function drawUnits(size) {
+  const p = db.products.find(x => x.code === $('rcode').value.trim());
+  const list = [...new Set([1, ...packsOf(p).map(u => u.n), ...(size ? [size] : [])])];
+  $('runit').innerHTML = list.map(n => `<option value="${n}">${esc(unitName(n, p))}</option>`).join('');
+  $('runit').value = size || p?.last.at(-1)?.[0] || list.at(-1);
+  if (!size) fillPrice();
+  calcRecv();
+}
+
+function calcRecv() {
+  const size = +$('runit').value, count = +$('rcount').value, price = +$('rprice').value;
+  const qty = count * size + (+$('rfree').value || 0), full = Math.round(count * price * 100) / 100;
+  $('qty').value = qty || ''; $('full').value = full || '';
+  const p = db.products.find(x => x.code === $('rcode').value.trim()), net = full - (+$('disc').value || 0);
+  $('unit').textContent = qty && full ? `เข้าสต๊อก ${qty} ${unitOf(p)} จ่ายจริง ${net.toFixed(2)}฿ ทุนต่อ${unitOf(p)} ${(net / qty).toFixed(2)}฿` + (p ? ` กำไรต่อ${unitOf(p)} ${(p.price - net / qty).toFixed(2)}฿` : '') : '';
+}
+
 function lotForm(r) {
   editLotId = r?.id || ''; lotId = null;
   $('rcode').value = r?.code || ''; $('rcode').disabled = !!r;
-  $('qty').value = r?.qty || ''; $('full').value = r?.full || ''; $('disc').value = r?.disc || ''; $('exp').value = r?.exp || '';
+  const price = r ? r.price || r.full / r.qty : 0, size = r?.price ? r.size : 1, count = r ? Math.round(r.full / price) : 0;
+  $('rcount').value = count || ''; $('rprice').value = price || ''; $('rfree').value = r ? r.qty - count * size || '' : '';
+  $('disc').value = r?.disc || ''; $('exp').value = r?.exp || '';
   $('rtitle').textContent = r ? 'แก้ไขการรับเข้า' : 'รับของเข้า';
   $('recv').textContent = r ? 'บันทึกการแก้ไข' : 'รับเข้าสต๊อก';
-  $('rcancel').hidden = !r; $('unit').textContent = '';
+  $('rcancel').hidden = !r;
+  drawUnits(r ? size : 0);
 }
 
 const ids = {};
@@ -270,7 +315,7 @@ function list() {
   const q = $('q').value.toLowerCase(), cat = $('cat').value;
   $('list').innerHTML = db.products
     .filter(p => p.active && (!cat || p.cat === cat) && (p.name + p.code).toLowerCase().includes(q))
-    .map(p => `<button data-add="${esc(p.code)}">${esc(p.name)}<br>${p.price}฿ (${p.stock})</button>`).join('');
+    .map(p => `<button data-add="${esc(p.code)}">${esc(p.name)}<br>${p.price}฿/${esc(unitOf(p))} (${p.stock})</button>`).join('');
 }
 
 function drawCart() {
@@ -279,9 +324,9 @@ function drawCart() {
   for (const k in extras) if (!cart[k]) delete extras[k];
   store('extras', JSON.stringify(extras));
   $('cart').innerHTML = Object.entries(cart).map(([c, n]) =>
-    `<div class="row"><span style="flex:1">${esc(find(c).name)}</span><button data-del="${esc(c)}">-</button><input type="number" inputmode="numeric" data-qty="${esc(c)}" value="${n}"><button data-inc="${esc(c)}">+</button><b>${(find(c).price * n).toFixed(2)}</b></div>`).join('') || 'ยังไม่มีสินค้าในบิล';
+    `<div class="row"><span style="flex:1">${esc(find(c).name)}${find(c).unit ? ' (' + esc(find(c).unit) + ')' : ''}</span><button data-del="${esc(c)}">-</button><input type="number" inputmode="numeric" data-qty="${esc(c)}" value="${n}"><button data-inc="${esc(c)}">+</button><b>${(find(c).price * n).toFixed(2)}</b></div>`).join('') || 'ยังไม่มีสินค้าในบิล';
   const pieces = Object.values(cart).reduce((a, b) => a + b, 0);
-  $('sumbar').textContent = `${pieces} ชิ้น ${total().toFixed(2)}฿`;
+  $('sumbar').textContent = `${pieces} หน่วย ${total().toFixed(2)}฿`;
   drawPay();
 }
 
@@ -348,6 +393,8 @@ function edit(code) {
   $('code').value = code;
   $('name').value = p?.name || '';
   $('pcat').value = p?.cat || '';
+  $('packs').value = p?.packs || '';
+  $('sunit').value = p?.unit || '';
   $('price').value = p?.price || '';
   $('min').value = p?.min || '';
   $('active').value = !p || p.active ? '1' : '';
@@ -379,7 +426,7 @@ async function scan(target) {
   scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 260, height: 140 } }, code => {
     if (code === last && Date.now() - at < 2000) return;
     last = code; at = Date.now();
-    if (target === 'rcode') { beep(); $('rcode').value = code; lotId = null; stopScan(); }
+    if (target === 'rcode') { beep(); $('rcode').value = code; lotId = null; drawUnits(); stopScan(); }
     else if (target === 'code') { beep(); edit(code); stopScan(); }
     else if (!add(code)) {
       stopScan();
@@ -485,7 +532,7 @@ document.addEventListener('click', async e => {
   if (b.id === 'save') {
     const code = $('code').value.trim();
     if (find(code) && editing !== code) { alert('บาร์โค้ดนี้มีแล้ว: ' + find(code).name + ' เปิดข้อมูลเดิมให้แก้'); edit(code); return; }
-    if (await api('saveProduct', { code, isNew: editing !== code, name: $('name').value.trim(), cat: $('pcat').value.trim(), price: +$('price').value, min: +$('min').value, active: !!$('active').value })) { editing = code; render(); alert('บันทึกแล้ว'); }
+    if (await api('saveProduct', { code, isNew: editing !== code, name: $('name').value.trim(), cat: $('pcat').value.trim(), unit: $('sunit').value.trim(), packs: $('packs').value.replace(/\s/g, ''), price: +$('price').value, min: +$('min').value, active: !!$('active').value })) { editing = code; render(); alert('บันทึกแล้ว'); }
   }
   if (b.id === 'adj') {
     if (!$('lot').value || $('aqty').value === '') return alert('เลือกล็อตและใส่จำนวน');
@@ -503,7 +550,7 @@ document.addEventListener('click', async e => {
   if (d.debt) $('dname').value = d.debt;
   if (b.id === 'dpay') send('payDebt', { name: $('dname').value, amount: +$('damt').value, method: $('dmethod').value }, ['dname', 'damt']);
   if (b.id === 'recv') {
-    const data = { code: $('rcode').value.trim(), qty: +$('qty').value, full: +$('full').value, discount: +$('disc').value, expiry: $('exp').value };
+    const data = { code: $('rcode').value.trim(), qty: +$('qty').value, full: +$('full').value, discount: +$('disc').value, expiry: $('exp').value, size: +$('runit').value, unitPrice: +$('rprice').value };
     let ok;
     if (editLotId) {
       const reason = prompt('เหตุผลที่แก้ไข');
@@ -545,9 +592,10 @@ document.addEventListener('input', e => {
   }
   if (['sq', 'scat'].includes(e.target.id)) stockList();
   if (['lot', 'atype', 'aqty', 'reason'].includes(e.target.id)) adjId = null;
-  if (['qty', 'full', 'disc', 'exp', 'rcode'].includes(e.target.id)) lotId = null;
-  const q = +$('qty').value;
-  $('unit').textContent = q ? 'ทุนต่อชิ้น ' + (($('full').value - $('disc').value) / q).toFixed(2) + '฿' : '';
+  if (['runit', 'rcount', 'rprice', 'rfree', 'disc', 'exp', 'rcode'].includes(e.target.id)) lotId = null;
+  if (e.target.id === 'rcode') drawUnits();
+  if (e.target.id === 'runit') fillPrice();
+  if (['runit', 'rcount', 'rprice', 'rfree', 'disc'].includes(e.target.id)) calcRecv();
 });
 </script>
 </body></html>
